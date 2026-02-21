@@ -33,21 +33,19 @@ variable "external_id" {
 }
 
 variable "enable_kms" {
-  description = "Enable KMS encryption instead of SSE-S3. Provides enhanced security and audit trails but increases costs (~$1/month + API charges)."
+  description = "Enable KMS encryption instead of SSE-S3. Provides enhanced security and audit trails but increases costs (~$1/month + API charges). Enabled by default for HIPAA compliance."
   type        = bool
-  default     = false
+  default     = true
 }
 
-variable "enable_bucket_logging" {
-  description = "Enable S3 access logging. Recommended for HIPAA compliance and audit trails. Requires a separate logging bucket."
-  type        = bool
-  default     = false
-}
-
-variable "logging_bucket_name" {
-  description = "Name of the S3 bucket to store access logs. Required if enable_bucket_logging is true."
-  type        = string
-  default     = ""
+variable "log_retention_days" {
+  description = "Number of days to retain S3 access logs before automatic deletion. Helps control logging storage costs."
+  type        = number
+  default     = 90
+  validation {
+    condition     = var.log_retention_days >= 30
+    error_message = "Log retention must be at least 30 days for compliance purposes."
+  }
 }
 
 variable "lifecycle_ia_days" {
@@ -76,10 +74,10 @@ variable "aws_region" {
   default     = "ap-south-1" # Mumbai region - best for India-based organizations
   validation {
     condition = contains([
-      "ap-south-1",      # Mumbai (recommended for India)
-      "ap-southeast-1",  # Singapore (alternative)
-      "us-east-1",       # US East (dev/test only)
-      "eu-central-1"     # Frankfurt (for EU operations)
+      "ap-south-1",     # Mumbai (recommended for India)
+      "ap-southeast-1", # Singapore (alternative)
+      "us-east-1",      # US East (dev/test only)
+      "eu-central-1"    # Frankfurt (for EU operations)
     ], var.aws_region)
     error_message = "Region must be one of: ap-south-1 (Mumbai - recommended for India), ap-southeast-1 (Singapore), us-east-1, eu-central-1"
   }

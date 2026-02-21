@@ -311,6 +311,11 @@ resource "aws_s3_bucket_lifecycle_configuration" "transcript_landing" {
       }
     }
 
+    # Abort incomplete multipart uploads after 7 days to prevent cost accumulation
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+
     # Also apply lifecycle to older versions (since versioning is enabled)
     noncurrent_version_transition {
       noncurrent_days = var.lifecycle_ia_days
@@ -330,19 +335,79 @@ resource "aws_s3_bucket_lifecycle_configuration" "transcript_landing" {
 }
 
 # ============================================================================
-# S3 Bucket Logging (Optional)
+# S3 Access Logging Bucket
+# ============================================================================
+# Separate bucket to store access logs for audit trails
+# Required for HIPAA compliance and security monitoring
+# ============================================================================
+
+resource "aws_s3_bucket" "logging" {
+  bucket = "${local.bucket_name}-logs"
+
+  # Allow destruction in dev, protect in prod
+  force_destroy = var.environment == "dev" ? true : false
+
+  tags = merge(
+    local.common_tags,
+    {
+      Name    = "${local.bucket_name}-logs"
+      Purpose = "Access-Logging"
+    }
+  )
+}
+
+# Block public access to logging bucket
+resource "aws_s3_bucket_public_access_block" "logging" {
+  bucket = aws_s3_bucket.logging.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+# Encrypt logs at rest
+resource "aws_s3_bucket_server_side_encryption_configuration" "logging" {
+  bucket = aws_s3_bucket.logging.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+# Lifecycle policy for logs - delete after retention period
+resource "aws_s3_bucket_lifecycle_configuration" "logging" {
+  bucket = aws_s3_bucket.logging.id
+
+  rule {
+    id     = "delete-old-logs"
+    status = "Enabled"
+
+    expiration {
+      days = var.log_retention_days
+    }
+
+    # Abort incomplete multipart uploads for logging bucket
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+}
+
+# ============================================================================
+# S3 Bucket Logging
 # ============================================================================
 # Enables server access logging for audit trails
-# Recommended for HIPAA compliance
+# Now always enabled for security and compliance
 # ============================================================================
 
 resource "aws_s3_bucket_logging" "transcript_landing" {
-  count = var.enable_bucket_logging ? 1 : 0
-
   bucket = aws_s3_bucket.transcript_landing.id
 
-  target_bucket = var.logging_bucket_name
-  target_prefix = "transcript-landing-logs/${var.environment}/"
+  target_bucket = aws_s3_bucket.logging.id
+  target_prefix = "transcript-landing-access-logs/"
 }
 
 # ============================================================================
