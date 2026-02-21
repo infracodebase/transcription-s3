@@ -4,30 +4,30 @@
     {
       "id": "region",
       "label": "AWS Region",
+      "subtitle": "ap-south-1 (Mumbai)",
+      "icon": "https://stouse2icbprd.blob.core.windows.net/public/icons/aws/aws.png",
+      "type": "container",
       "x": 0,
       "y": 250,
-      "subtitle": "ap-south-1 (Mumbai)",
-      "icon": "/icons/aws/aws.png",
-      "type": "container",
       "width": 1420,
-      "height": 990
+      "height": 1031
     },
     {
       "id": "external_provider",
       "label": "External AI Provider",
-      "x": 900,
-      "y": 0,
       "subtitle": "Transcription Service",
-      "icon": "/icons/aws/general/users.png"
+      "icon": "https://stouse2icbprd.blob.core.windows.net/public/icons/aws/general/users.png",
+      "x": -333,
+      "y": 430
     },
     {
       "id": "security_layer",
       "label": "Security & Access Layer",
+      "subtitle": "IAM + KMS",
+      "icon": "https://stouse2icbprd.blob.core.windows.net/public/icons/aws/security/identity-and-access-management-iam-role.png",
+      "type": "container",
       "x": 90,
       "y": 90,
-      "subtitle": "IAM + KMS",
-      "icon": "/icons/aws/security/identity-and-access-management-iam-role.png",
-      "type": "container",
       "width": 520,
       "height": 330,
       "parentId": "region"
@@ -35,29 +35,29 @@
     {
       "id": "iam_role",
       "label": "IAM Role",
+      "subtitle": "transcript-ingestion-role",
+      "icon": "https://stouse2icbprd.blob.core.windows.net/public/icons/aws/security/identity-and-access-management-iam-role.png",
       "x": 90,
       "y": 90,
-      "subtitle": "transcript-ingestion-role",
-      "icon": "/icons/aws/security/identity-and-access-management-iam-role.png",
       "parentId": "security_layer"
     },
     {
       "id": "kms_key",
       "label": "KMS Key",
+      "subtitle": "Optional Encryption",
+      "icon": "https://stouse2icbprd.blob.core.windows.net/public/icons/aws/security/key-management-service.png",
       "x": 310,
       "y": 90,
-      "subtitle": "Optional Encryption",
-      "icon": "/icons/aws/security/key-management-service.png",
       "parentId": "security_layer"
     },
     {
       "id": "storage_layer",
       "label": "Storage Layer",
+      "subtitle": "S3 + Lifecycle",
+      "icon": "https://stouse2icbprd.blob.core.windows.net/public/icons/aws/storage/simple-storage-service-s3-bucket.png",
+      "type": "container",
       "x": 810,
       "y": 90,
-      "subtitle": "S3 + Lifecycle",
-      "icon": "/icons/aws/storage/simple-storage-service-s3-bucket.png",
-      "type": "container",
       "width": 520,
       "height": 330,
       "parentId": "region"
@@ -65,29 +65,29 @@
     {
       "id": "s3_bucket",
       "label": "S3 Bucket",
+      "subtitle": "ai-transcript-landing",
+      "icon": "https://stouse2icbprd.blob.core.windows.net/public/icons/aws/storage/simple-storage-service-s3-bucket-with-objects.png",
       "x": 90,
       "y": 90,
-      "subtitle": "ai-transcript-landing",
-      "icon": "/icons/aws/storage/simple-storage-service-s3-bucket-with-objects.png",
       "parentId": "storage_layer"
     },
     {
       "id": "lifecycle",
       "label": "Lifecycle Policy",
+      "subtitle": "Standard→IA→Glacier",
+      "icon": "https://stouse2icbprd.blob.core.windows.net/public/icons/aws/storage/s3-glacier.png",
       "x": 310,
       "y": 90,
-      "subtitle": "Standard→IA→Glacier",
-      "icon": "/icons/aws/storage/s3-glacier.png",
       "parentId": "storage_layer"
     },
     {
       "id": "governance_layer",
       "label": "Governance & Audit Layer",
-      "x": 90,
-      "y": 570,
       "subtitle": "CloudTrail",
-      "icon": "/icons/aws/management/cloudtrail.png",
+      "icon": "https://stouse2icbprd.blob.core.windows.net/public/icons/aws/management/cloudtrail.png",
       "type": "container",
+      "x": 105,
+      "y": 611,
       "width": 520,
       "height": 330,
       "parentId": "region"
@@ -95,19 +95,19 @@
     {
       "id": "cloudtrail",
       "label": "CloudTrail",
-      "x": 90,
-      "y": 90,
       "subtitle": "Audit Logs",
-      "icon": "/icons/aws/management/cloudtrail.png",
+      "icon": "https://stouse2icbprd.blob.core.windows.net/public/icons/aws/management/cloudtrail.png",
+      "x": 310,
+      "y": 90,
       "parentId": "governance_layer"
     },
     {
       "id": "public_access_block",
       "label": "Public Access Block",
-      "x": 310,
+      "x": 90,
       "y": 90,
       "subtitle": "4 Controls Enabled",
-      "icon": "/icons/aws/security/identity-and-access-management-iam-role.png",
+      "icon": "https://stouse2icbprd.blob.core.windows.net/public/icons/aws/security/identity-and-access-management-iam-role.png",
       "parentId": "governance_layer"
     }
   ],
