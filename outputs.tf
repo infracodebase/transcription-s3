@@ -31,6 +31,20 @@ output "bucket_domain_name" {
 }
 
 # ============================================================================
+# Logging Bucket Information
+# ============================================================================
+
+output "logging_bucket_name" {
+  description = "Name of the S3 bucket storing access logs for audit trails."
+  value       = aws_s3_bucket.logging.id
+}
+
+output "logging_bucket_arn" {
+  description = "ARN of the logging bucket."
+  value       = aws_s3_bucket.logging.arn
+}
+
+# ============================================================================
 # IAM Role Information
 # ============================================================================
 
@@ -70,15 +84,18 @@ output "kms_key_alias" {
 output "configuration_summary" {
   description = "Summary of the deployment configuration for documentation and handoff."
   value = {
-    environment            = var.environment
-    bucket_name            = aws_s3_bucket.transcript_landing.id
-    region                 = var.aws_region
-    versioning_enabled     = true
-    encryption_type        = var.enable_kms ? "KMS" : "SSE-S3"
-    logging_enabled        = var.enable_bucket_logging
-    lifecycle_ia_days      = var.lifecycle_ia_days
-    lifecycle_glacier_days = var.lifecycle_glacier_days
-    external_account_id    = var.external_account_id
+    environment                 = var.environment
+    bucket_name                 = aws_s3_bucket.transcript_landing.id
+    logging_bucket_name         = aws_s3_bucket.logging.id
+    region                      = var.aws_region
+    versioning_enabled          = true
+    encryption_type             = var.enable_kms ? "KMS" : "SSE-S3"
+    logging_enabled             = true
+    log_retention_days          = var.log_retention_days
+    lifecycle_ia_days           = var.lifecycle_ia_days
+    lifecycle_glacier_days      = var.lifecycle_glacier_days
+    multipart_upload_abort_days = 7
+    external_account_id         = var.external_account_id
   }
 }
 
