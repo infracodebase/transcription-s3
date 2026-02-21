@@ -9,7 +9,7 @@
       "type": "container",
       "x": 0,
       "y": 250,
-      "width": 1420,
+      "width": 1448,
       "height": 1031
     },
     {
@@ -57,8 +57,8 @@
       "icon": "https://stouse2icbprd.blob.core.windows.net/public/icons/aws/storage/simple-storage-service-s3-bucket.png",
       "type": "container",
       "x": 810,
-      "y": 90,
-      "width": 520,
+      "y": 104,
+      "width": 548,
       "height": 330,
       "parentId": "region"
     },
@@ -76,7 +76,7 @@
       "label": "Lifecycle Policy",
       "subtitle": "Standard→IA→Glacier",
       "icon": "https://stouse2icbprd.blob.core.windows.net/public/icons/aws/storage/s3-glacier.png",
-      "x": 310,
+      "x": 338,
       "y": 90,
       "parentId": "storage_layer"
     },
@@ -97,7 +97,7 @@
       "label": "CloudTrail",
       "subtitle": "Audit Logs",
       "icon": "https://stouse2icbprd.blob.core.windows.net/public/icons/aws/management/cloudtrail.png",
-      "x": 310,
+      "x": 311,
       "y": 90,
       "parentId": "governance_layer"
     },
