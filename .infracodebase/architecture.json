@@ -1,0 +1,118 @@
+{
+  "name": "HIPAA-Aligned Transcript Ingestion Architecture",
+  "nodes": [
+    {
+      "id": "external_provider",
+      "label": "External AI Provider",
+      "subtitle": "Account: ${var.external_account_id}",
+      "icon": "/icons/aws/general/users.png",
+      "x": 220,
+      "y": 0
+    },
+    {
+      "id": "iam_role",
+      "label": "IAM Role",
+      "subtitle": "transcript-ingestion-role",
+      "icon": "/icons/aws/security/identity-and-access-management-iam-role.png",
+      "x": 220,
+      "y": 300
+    },
+    {
+      "id": "s3_bucket",
+      "label": "S3 Bucket",
+      "subtitle": "ai-transcript-landing-${env}",
+      "icon": "/icons/aws/storage/simple-storage-service-s3-bucket-with-objects.png",
+      "x": 220,
+      "y": 600
+    },
+    {
+      "id": "kms_key",
+      "label": "KMS Key",
+      "x": 0,
+      "y": 600,
+      "subtitle": "Optional: SSE-KMS",
+      "icon": "/icons/aws/security/key-management-service.png"
+    },
+    {
+      "id": "lifecycle",
+      "label": "Lifecycle Policy",
+      "x": 440,
+      "y": 600,
+      "subtitle": "Standard → IA → Glacier",
+      "icon": "/icons/aws/storage/s3-glacier.png"
+    },
+    {
+      "id": "cloudtrail",
+      "label": "CloudTrail",
+      "x": 220,
+      "y": 900,
+      "subtitle": "Audit Logs",
+      "icon": "/icons/aws/management/cloudtrail.png"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "external_provider",
+      "target": "iam_role",
+      "label": "AssumeRole + External ID",
+      "color": "blue"
+    },
+    {
+      "id": "e2",
+      "source": "iam_role",
+      "target": "s3_bucket",
+      "label": "PutObject (Upload Only)",
+      "color": "green"
+    },
+    {
+      "id": "e3",
+      "source": "s3_bucket",
+      "target": "kms_key",
+      "label": "Encrypt/Decrypt",
+      "style": "dashed"
+    },
+    {
+      "id": "e4",
+      "source": "s3_bucket",
+      "target": "lifecycle",
+      "label": "Auto-transition"
+    },
+    {
+      "id": "e5",
+      "source": "kms_key",
+      "target": "cloudtrail",
+      "label": "Audit trail",
+      "style": "dotted"
+    },
+    {
+      "id": "e6",
+      "source": "s3_bucket",
+      "target": "cloudtrail",
+      "label": "Access logs",
+      "style": "dotted"
+    }
+  ],
+  "legend": {
+    "edges": [
+      {
+        "label": "Authentication",
+        "color": "blue",
+        "style": "solid"
+      },
+      {
+        "label": "Data Flow",
+        "color": "green",
+        "style": "solid"
+      },
+      {
+        "label": "Optional (if enabled)",
+        "style": "dashed"
+      },
+      {
+        "label": "Audit/Logging",
+        "style": "dotted"
+      }
+    ]
+  }
+}

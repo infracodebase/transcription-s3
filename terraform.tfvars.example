@@ -1,0 +1,92 @@
+# ============================================================================
+# Example Terraform Variables Configuration
+# ============================================================================
+# Copy this file to terraform.tfvars and fill in your values
+# ============================================================================
+
+# ============================================================================
+# REQUIRED VARIABLES
+# ============================================================================
+
+# Environment (dev, staging, or prod)
+environment = "dev"
+
+# External AI provider's AWS Account ID (12 digits)
+external_account_id = "123456789012"
+
+# External ID for secure cross-account access
+# IMPORTANT: Generate a unique, hard-to-guess value (minimum 32 characters)
+# Use: openssl rand -hex 32
+# Or: uuidgen (repeat 2-3 times and concatenate)
+external_id = "your-secure-random-external-id-here-min-32-chars"
+
+# ============================================================================
+# OPTIONAL VARIABLES (with defaults)
+# ============================================================================
+
+# AWS Region
+aws_region = "us-east-1"
+
+# Encryption Configuration
+# Set to true for enhanced security and audit capabilities (~$1/month additional cost)
+enable_kms = false
+
+# Bucket Logging
+# Enable for comprehensive audit trails (recommended for HIPAA)
+enable_bucket_logging = false
+# logging_bucket_name = "my-logging-bucket-name"  # Required if enable_bucket_logging = true
+
+# Lifecycle Management (Cost Optimization)
+# Move to Infrequent Access after 30 days (46% cost reduction)
+lifecycle_ia_days = 30
+
+# Move to Glacier after 90 days (83% cost reduction)
+# Set to 0 to disable Glacier archival
+lifecycle_glacier_days = 90
+
+# KMS Key Deletion Window (7-30 days)
+kms_key_deletion_window = 30
+
+# Additional Tags
+tags = {
+  Owner       = "Healthcare-AI-Team"
+  CostCenter  = "Engineering"
+  Compliance  = "HIPAA"
+  DataType    = "PHI-Transcripts"
+}
+
+# ============================================================================
+# EXAMPLE CONFIGURATIONS FOR DIFFERENT ENVIRONMENTS
+# ============================================================================
+
+# --- Development Environment ---
+# environment             = "dev"
+# enable_kms              = false
+# enable_bucket_logging   = false
+# lifecycle_glacier_days  = 0  # No Glacier in dev
+# tags = {
+#   Owner = "dev-team"
+# }
+
+# --- Staging Environment ---
+# environment             = "staging"
+# enable_kms              = false
+# enable_bucket_logging   = true
+# logging_bucket_name     = "my-logging-bucket-staging"
+# lifecycle_glacier_days  = 90
+# tags = {
+#   Owner = "qa-team"
+# }
+
+# --- Production Environment ---
+# environment             = "prod"
+# enable_kms              = true   # Enhanced security for production
+# enable_bucket_logging   = true
+# logging_bucket_name     = "my-logging-bucket-prod"
+# lifecycle_glacier_days  = 90
+# kms_key_deletion_window = 30
+# tags = {
+#   Owner       = "healthcare-ai-team"
+#   CostCenter  = "production"
+#   Compliance  = "HIPAA-SOC2"
+# }

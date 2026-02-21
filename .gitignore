@@ -1,0 +1,57 @@
+# ============================================================================
+# Terraform .gitignore
+# ============================================================================
+
+# Local .terraform directories
+.terraform/
+.terraform.lock.hcl
+
+# Terraform state files (contain sensitive data)
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Terraform variable files (may contain secrets)
+*.tfvars
+!terraform.tfvars.example
+
+# Crash log files
+crash.log
+crash.*.log
+
+# Exclude all .tfvars files except example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Sensitive data files
+.env
+.env.*
+*.pem
+*.key
+*.crt
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Backup files
+*.bak
+*.backup
+
+# Plan files (may contain sensitive data)
+*.tfplan
+*.tfplan.*
+
+# CLI configuration files
+.terraformrc
+terraform.rc
+
+# Secrets and credentials
+secrets.auto.tfvars
+credentials.auto.tfvars
