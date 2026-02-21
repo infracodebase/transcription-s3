@@ -71,9 +71,18 @@ variable "lifecycle_glacier_days" {
 }
 
 variable "aws_region" {
-  description = "AWS region for resource deployment. Choose based on data residency requirements."
+  description = "AWS region for resource deployment. For India-based organizations, use ap-south-1 (Mumbai) for data residency and low latency."
   type        = string
-  default     = "us-east-1"
+  default     = "ap-south-1" # Mumbai region - best for India-based organizations
+  validation {
+    condition = contains([
+      "ap-south-1",      # Mumbai (recommended for India)
+      "ap-southeast-1",  # Singapore (alternative)
+      "us-east-1",       # US East (dev/test only)
+      "eu-central-1"     # Frankfurt (for EU operations)
+    ], var.aws_region)
+    error_message = "Region must be one of: ap-south-1 (Mumbai - recommended for India), ap-southeast-1 (Singapore), us-east-1, eu-central-1"
+  }
 }
 
 variable "kms_key_deletion_window" {

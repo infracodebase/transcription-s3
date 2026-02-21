@@ -1,53 +1,114 @@
 {
-  "name": "HIPAA-Aligned Transcript Ingestion Architecture",
+  "name": "Healthcare AI Transcript Ingestion - Layered Architecture",
   "nodes": [
+    {
+      "id": "region",
+      "label": "AWS Region",
+      "x": 0,
+      "y": 250,
+      "subtitle": "ap-south-1 (Mumbai)",
+      "icon": "/icons/aws/aws.png",
+      "type": "container",
+      "width": 1420,
+      "height": 990
+    },
     {
       "id": "external_provider",
       "label": "External AI Provider",
-      "subtitle": "Account: ${var.external_account_id}",
-      "icon": "/icons/aws/general/users.png",
-      "x": 220,
-      "y": 0
+      "x": 900,
+      "y": 0,
+      "subtitle": "Transcription Service",
+      "icon": "/icons/aws/general/users.png"
+    },
+    {
+      "id": "security_layer",
+      "label": "Security & Access Layer",
+      "x": 90,
+      "y": 90,
+      "subtitle": "IAM + KMS",
+      "icon": "/icons/aws/security/identity-and-access-management-iam-role.png",
+      "type": "container",
+      "width": 520,
+      "height": 330,
+      "parentId": "region"
     },
     {
       "id": "iam_role",
       "label": "IAM Role",
+      "x": 90,
+      "y": 90,
       "subtitle": "transcript-ingestion-role",
       "icon": "/icons/aws/security/identity-and-access-management-iam-role.png",
-      "x": 220,
-      "y": 300
-    },
-    {
-      "id": "s3_bucket",
-      "label": "S3 Bucket",
-      "subtitle": "ai-transcript-landing-${env}",
-      "icon": "/icons/aws/storage/simple-storage-service-s3-bucket-with-objects.png",
-      "x": 220,
-      "y": 600
+      "parentId": "security_layer"
     },
     {
       "id": "kms_key",
       "label": "KMS Key",
-      "x": 0,
-      "y": 600,
-      "subtitle": "Optional: SSE-KMS",
-      "icon": "/icons/aws/security/key-management-service.png"
+      "x": 310,
+      "y": 90,
+      "subtitle": "Optional Encryption",
+      "icon": "/icons/aws/security/key-management-service.png",
+      "parentId": "security_layer"
+    },
+    {
+      "id": "storage_layer",
+      "label": "Storage Layer",
+      "x": 810,
+      "y": 90,
+      "subtitle": "S3 + Lifecycle",
+      "icon": "/icons/aws/storage/simple-storage-service-s3-bucket.png",
+      "type": "container",
+      "width": 520,
+      "height": 330,
+      "parentId": "region"
+    },
+    {
+      "id": "s3_bucket",
+      "label": "S3 Bucket",
+      "x": 90,
+      "y": 90,
+      "subtitle": "ai-transcript-landing",
+      "icon": "/icons/aws/storage/simple-storage-service-s3-bucket-with-objects.png",
+      "parentId": "storage_layer"
     },
     {
       "id": "lifecycle",
       "label": "Lifecycle Policy",
-      "x": 440,
-      "y": 600,
-      "subtitle": "Standard → IA → Glacier",
-      "icon": "/icons/aws/storage/s3-glacier.png"
+      "x": 310,
+      "y": 90,
+      "subtitle": "Standard→IA→Glacier",
+      "icon": "/icons/aws/storage/s3-glacier.png",
+      "parentId": "storage_layer"
+    },
+    {
+      "id": "governance_layer",
+      "label": "Governance & Audit Layer",
+      "x": 90,
+      "y": 570,
+      "subtitle": "CloudTrail",
+      "icon": "/icons/aws/management/cloudtrail.png",
+      "type": "container",
+      "width": 520,
+      "height": 330,
+      "parentId": "region"
     },
     {
       "id": "cloudtrail",
       "label": "CloudTrail",
-      "x": 220,
-      "y": 900,
+      "x": 90,
+      "y": 90,
       "subtitle": "Audit Logs",
-      "icon": "/icons/aws/management/cloudtrail.png"
+      "icon": "/icons/aws/management/cloudtrail.png",
+      "parentId": "governance_layer"
+    },
+    {
+      "id": "public_access_block",
+      "label": "Public Access Block",
+      "x": 310,
+      "y": 90,
+      "subtitle": "4 Controls Enabled",
+      "icon": "/icons/aws/security/identity-and-access-management-iam-role.png",
+      "parentId": "governance_layer"
     }
   ],
   "edges": [
@@ -55,21 +116,21 @@
       "id": "e1",
       "source": "external_provider",
       "target": "iam_role",
-      "label": "AssumeRole + External ID",
+      "label": "1. AssumeRole (TLS)",
       "color": "blue"
     },
     {
       "id": "e2",
       "source": "iam_role",
       "target": "s3_bucket",
-      "label": "PutObject (Upload Only)",
+      "label": "2. PutObject",
       "color": "green"
     },
     {
       "id": "e3",
       "source": "s3_bucket",
       "target": "kms_key",
-      "label": "Encrypt/Decrypt",
+      "label": "Encrypt",
       "style": "dashed"
     },
     {
@@ -80,37 +141,37 @@
     },
     {
       "id": "e5",
-      "source": "kms_key",
+      "source": "s3_bucket",
       "target": "cloudtrail",
-      "label": "Audit trail",
+      "label": "Audit",
       "style": "dotted"
     },
     {
       "id": "e6",
-      "source": "s3_bucket",
+      "source": "kms_key",
       "target": "cloudtrail",
-      "label": "Access logs",
+      "label": "Key Usage",
       "style": "dotted"
     }
   ],
   "legend": {
     "edges": [
       {
-        "label": "Authentication",
+        "label": "Authentication Flow",
         "color": "blue",
         "style": "solid"
       },
       {
-        "label": "Data Flow",
+        "label": "Data Upload Flow",
         "color": "green",
         "style": "solid"
       },
       {
-        "label": "Optional (if enabled)",
+        "label": "Optional (if KMS enabled)",
         "style": "dashed"
       },
       {
-        "label": "Audit/Logging",
+        "label": "Audit Trail",
         "style": "dotted"
       }
     ]
